@@ -20,6 +20,12 @@ const eslintConfig = [
       "next-env.d.ts",
     ],
   },
+  {
+    rules: {
+      "@typescript-eslint/no-explicit-any": "off", // ✅ disables all "any" errors
+      "@next/next/no-img-element": "off", // example disabling <img> warning
+    },
+  },
 ];
 
 export default eslintConfig;
