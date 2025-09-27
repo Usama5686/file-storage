@@ -3,9 +3,11 @@
 import { useState, useEffect } from "react";
 import confetti from "canvas-confetti";
 import { createClient } from "../supabase/client";
-import Toast from "./Toast";
-import FileThumbnail from "./FileThumbnail";
+
 import Image from "next/image";
+import { useDispatch } from "react-redux";
+import { showToast } from "../src/store/toastSlice";
+import FileThumbnail from "./FileThumbnail";
 
 const supabase = createClient();
 
@@ -21,11 +23,8 @@ export default function DashboardClient({
   const [progress, setProgress] = useState(0);
   const [file, setFile] = useState<File | null>(null);
   const [targetProgress, setTargetProgress] = useState(0);
-  const [toast, setToast] = useState<{
-    message: string;
-    type: "success" | "error";
-  } | null>(null);
 
+  const dispatch = useDispatch();
   const MAX_FILES = 3;
 
   // Smooth progress animation
@@ -45,8 +44,8 @@ export default function DashboardClient({
   };
 
   const playSuccessSound = () => {
-    const audio = new Audio("/balloon-burst-383750.mp3"); // path to your sound
-    audio.volume = 0.5; // adjust volume if needed
+    const audio = new Audio("/balloon-burst-383750.mp3");
+    audio.volume = 0.5;
     audio.play();
   };
 
@@ -80,11 +79,12 @@ export default function DashboardClient({
   const handleUpload = async () => {
     if (!file) return;
     if (files.length >= MAX_FILES) {
-      setToast({
-        message: `🚫 You can only upload ${MAX_FILES} files.`,
-        type: "error",
-      });
-
+      dispatch(
+        showToast({
+          message: `🚫 You can only upload ${MAX_FILES} files.`,
+          type: "error",
+        })
+      );
       return;
     }
 
@@ -110,18 +110,28 @@ export default function DashboardClient({
       setTargetProgress(70);
 
       const { file: uploadedFile } = await res.json();
-      // Wait for progress to reach 100 before showing file
       setTargetProgress(100);
 
-      // Delay rendering new file until progress visually reaches 100%
       setTimeout(() => {
         setFiles([uploadedFile, ...files]);
         setFile(null);
-        triggerConfetti(); // 🎉 party popper effect
-        playSuccessSound(); // 🔊 sound effect
+        triggerConfetti();
+        playSuccessSound();
+
+        dispatch(
+          showToast({
+            message: "✅ File uploaded successfully!",
+            type: "success",
+          })
+        );
       }, 600);
     } catch (err: any) {
-      setToast({ message: "❌ Upload failed: " + err.message, type: "error" });
+      dispatch(
+        showToast({
+          message: "❌ Upload failed: " + err.message,
+          type: "error",
+        })
+      );
       setTargetProgress(0);
     } finally {
       setUploading(false);
@@ -138,22 +148,22 @@ export default function DashboardClient({
       await supabase.from("files").delete().eq("id", fileId);
       setFiles(files.filter((f) => f.id !== fileId));
 
-      setToast({ message: "🗑️ File deleted successfully!", type: "success" });
+      dispatch(
+        showToast({ message: "🗑️ File deleted successfully!", type: "success" })
+      );
     } catch (err: any) {
-      setToast({ message: "❌ Delete failed: " + err.message, type: "error" });
+      dispatch(
+        showToast({
+          message: "❌ Delete failed: " + err.message,
+          type: "error",
+        })
+      );
     }
   };
 
   const isImage = (fileName: string) =>
     /\.(jpg|jpeg|png|gif|webp)$/i.test(fileName);
 
-  const showToast = (
-    message: string,
-    type: "success" | "error" = "success"
-  ) => {
-    setToast({ message, type });
-    setTimeout(() => setToast(null), 3000); // auto-hide after 3s
-  };
   return (
     <div className="space-y-8">
       {/* Upload Zone */}
@@ -178,10 +188,10 @@ export default function DashboardClient({
               <Image
                 src={URL.createObjectURL(file)}
                 alt="preview"
-                width={112} // equivalent to w-28
-                height={112} // equivalent to h-28
+                width={112}
+                height={112}
                 className="object-cover rounded-lg shadow"
-                unoptimized // ✅ disable Next.js optimization since this is a blob URL
+                unoptimized
               />
             ) : (
               <div className="w-28 h-28 flex items-center justify-center rounded-lg bg-gray-200 text-gray-600 text-sm">
@@ -203,20 +213,17 @@ export default function DashboardClient({
           />
         </div>
 
-        {/* Upload Button with progress fill */}
         {file && (
           <button
             onClick={handleUpload}
             disabled={uploading}
             className="relative mt-4 w-full px-6 py-3 rounded-xl font-semibold bg-gradient-to-r from-blue-400 via-blue-500 to-blue-600 shadow-lg overflow-hidden text-white cursor-pointer hover:from-blue-500 hover:to-blue-700 disabled:cursor-not-allowed"
           >
-            {/* Animated Progress Fill */}
             <div
               className="absolute top-0 left-0 h-full rounded-xl bg-gradient-to-r from-blue-500 via-blue-600 to-blue-700 transition-all duration-300"
               style={{ width: `${progress}%` }}
             />
 
-            {/* Glow at the leading edge */}
             {uploading && (
               <div
                 className="absolute top-0 left-0 h-full w-8 rounded-full blur-xl bg-white/50"
@@ -224,7 +231,6 @@ export default function DashboardClient({
               />
             )}
 
-            {/* Button Text */}
             <span className="relative z-10">
               {uploading ? `${progress}% Uploading...` : "Upload File"}
             </span>
@@ -248,7 +254,6 @@ export default function DashboardClient({
                   key={file.id}
                   file={file}
                   onDelete={() => handleDelete(file.id, file.file_path)}
-                  showToast={showToast} // ✅ pass down here
                 />
               );
             })}
@@ -259,13 +264,6 @@ export default function DashboardClient({
           </div>
         )}
       </div>
-      {toast && (
-        <Toast
-          message={toast.message}
-          type={toast.type}
-          onClose={() => setToast(null)}
-        />
-      )}
     </div>
   );
 }

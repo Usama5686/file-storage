@@ -1,24 +1,17 @@
 "use client";
 import { useState } from "react";
+import { useDispatch } from "react-redux";
+import { signupAction, loginAction } from "../src/actions/authActions";
+import { showToast } from "../src/store/toastSlice";
 import { useRouter } from "next/navigation";
-import { createClient } from "../supabase/client";
-import Toast from "./Toast";
 
-interface AuthFormProps {
-  type: "login" | "signup";
-}
-
-const supabase = createClient();
-
-export default function AuthForm({ type }: AuthFormProps) {
+export default function AuthForm({ type }: { type: "login" | "signup" }) {
   const router = useRouter();
+  const dispatch = useDispatch();
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
-  const [toast, setToast] = useState<{
-    message: string;
-    type: "success" | "error";
-  } | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -26,39 +19,31 @@ export default function AuthForm({ type }: AuthFormProps) {
 
     try {
       if (type === "signup") {
-        const { data, error: signUpError } = await supabase.auth.signUp({
-          email,
-          password,
-        });
-        if (signUpError) throw signUpError;
+        const res = await signupAction(email, password);
+        if ("error" in res) throw new Error(res.error);
 
-        if (data.user) {
-          const { error: dbError } = await supabase.from("users").insert({
-            id: data.user.id,
-            email: data.user.email,
-            project_name: "Simple File Storage",
-          });
-          if (dbError) throw dbError;
-        }
-
-        // ✅ Redirect to login with query param
-        router.replace(
-          `/auth/login?message=${encodeURIComponent(
-            `📧 Check your email (${email}) to confirm your account!`
-          )}`
+        dispatch(
+          showToast({
+            message: `📧 Check your email (${email}) to confirm your account!`,
+            type: "success",
+          })
         );
-        return;
+        router.push("/auth/login");
       } else {
-        const { error: signInError } = await supabase.auth.signInWithPassword({
-          email,
-          password,
-        });
-        if (signInError) throw signInError;
+        const res = await loginAction(email, password);
+        if ("error" in res) throw new Error(res.error);
 
-        router.replace("/");
+        dispatch(showToast({ message: "✅ Logged in", type: "success" }));
+
+        router.push("/");
       }
-    } catch (err: any) {
-      setToast({ message: err.message, type: "error" });
+    } catch (err) {
+      dispatch(
+        showToast({
+          message: err instanceof Error ? err.message : "Something went wrong",
+          type: "error",
+        })
+      );
     } finally {
       setLoading(false);
     }
@@ -119,13 +104,6 @@ export default function AuthForm({ type }: AuthFormProps) {
           )}
         </p>
       </form>
-      {toast && (
-        <Toast
-          message={toast.message}
-          type={toast.type}
-          onClose={() => setToast(null)}
-        />
-      )}
     </div>
   );
 }

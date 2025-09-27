@@ -1,8 +1,16 @@
-// src/app/layout.tsx
-import "./globals.css";
-import Header from "../../components/Headers";
+// app/layout.tsx
 
-export default async function RootLayout({
+import Header from "../../components/Headers";
+import ToastProvider from "../../components/ToastProvider";
+import "./globals.css";
+import { Providers } from "./provider";
+
+export const metadata = {
+  title: "File Storage App",
+  description: "A simple Supabase file storage app",
+};
+
+export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
@@ -10,8 +18,11 @@ export default async function RootLayout({
   return (
     <html lang="en">
       <body suppressHydrationWarning className="bg-gray-50 text-gray-900">
-        <Header />
-        <main className="p-6">{children}</main>
+        <Providers>
+          <ToastProvider />
+          <Header /> {/* ✅ No initialUser needed */}
+          {children}
+        </Providers>
       </body>
     </html>
   );

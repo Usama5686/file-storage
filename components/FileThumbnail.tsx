@@ -8,18 +8,19 @@ import {
   TrashIcon,
 } from "@heroicons/react/24/outline";
 import Image from "next/image";
+import { useDispatch } from "react-redux";
+import { showToast } from "../src/store/toastSlice";
 
 const supabase = createClient();
 
 export default function FileThumbnail({
   file,
   onDelete,
-  showToast,
 }: {
   file: any;
   onDelete: () => void;
-  showToast: (msg: string, type?: "success" | "error") => void;
 }) {
+  const dispatch = useDispatch();
   const [url, setUrl] = useState<string | null>(null);
   const [imgBroken, setImgBroken] = useState(false);
 
@@ -45,7 +46,9 @@ export default function FileThumbnail({
 
   const handleDownload = async () => {
     if (!url) {
-      showToast("❌ File URL not available", "error");
+      dispatch(
+        showToast({ message: "❌ File URL not available", type: "error" })
+      );
       return;
     }
     try {
@@ -60,10 +63,26 @@ export default function FileThumbnail({
       a.remove();
       window.URL.revokeObjectURL(downloadUrl);
 
-      showToast("✅ File downloaded", "success");
+      dispatch(showToast({ message: "✅ File downloaded", type: "success" }));
     } catch (err) {
       console.error("Download failed:", err);
-      showToast("❌ Download failed", "error");
+      dispatch(showToast({ message: "❌ Download failed", type: "error" }));
+    }
+  };
+
+  const handleDelete = async () => {
+    try {
+      await onDelete();
+      dispatch(
+        showToast({ message: "🗑️ File deleted successfully!", type: "success" })
+      );
+    } catch (err: any) {
+      dispatch(
+        showToast({
+          message: "❌ Delete failed: " + err.message,
+          type: "error",
+        })
+      );
     }
   };
 
@@ -98,7 +117,7 @@ export default function FileThumbnail({
 
         {/* Delete */}
         <button
-          onClick={onDelete}
+          onClick={handleDelete}
           className="flex items-center justify-center w-8 h-8 rounded-full bg-white/80 backdrop-blur-md border border-gray-200 text-red-600 shadow-sm hover:bg-red-50 hover:text-red-700 transition cursor-pointer"
           title="Delete"
         >
@@ -111,11 +130,11 @@ export default function FileThumbnail({
         <Image
           src={url}
           alt={file.file_name}
-          width={300} // pick something close to h-36 / w-full
-          height={144} // h-36 = 9rem = 144px
+          width={300}
+          height={144}
           className="w-full h-36 object-cover"
           onError={() => setImgBroken(true)}
-          unoptimized // ✅ optional: add if you don’t want Next.js to optimize Supabase URLs
+          unoptimized
         />
       ) : (
         <div className="flex items-center justify-center w-full h-36 bg-gray-200 text-gray-600 text-sm p-3">
