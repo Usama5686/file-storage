@@ -99,7 +99,7 @@ export default function DashboardClient({
       formData.append("file", file);
       formData.append("userId", userId);
 
-      const res = await fetch("/api/upload", {
+      const res = await fetch("/api/upload-raw", {
         method: "POST",
         body: formData,
       });
