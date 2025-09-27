@@ -1,4 +1,5 @@
-// app/auth/login/LoginPageInner.tsx
+// components/LoginPageInner.tsx
+
 "use client";
 
 import { useEffect, useState } from "react";

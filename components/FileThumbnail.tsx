@@ -1,3 +1,5 @@
+// components/FileThumbnail.tsx
+
 "use client";
 
 import { useEffect, useState } from "react";

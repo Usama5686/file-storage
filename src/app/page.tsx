@@ -1,3 +1,5 @@
+// src/app/page.tsx
+
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "../../supabase/server";

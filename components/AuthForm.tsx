@@ -1,3 +1,5 @@
+// components/AuthForm.tsx
+
 "use client";
 import { useState } from "react";
 import { useDispatch } from "react-redux";

@@ -1,3 +1,5 @@
+// src/store/toastSlice.ts
+
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
 export type ToastType = "success" | "error" | "info";

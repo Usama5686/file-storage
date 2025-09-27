@@ -1,3 +1,5 @@
+// src/app/provider.tsx
+
 "use client";
 
 import { store } from "@/store/store";

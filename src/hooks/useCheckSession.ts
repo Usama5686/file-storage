@@ -1,3 +1,5 @@
+// src/hooks/useCheckSession.ts
+
 "use client";
 
 import { useEffect, useState } from "react";
