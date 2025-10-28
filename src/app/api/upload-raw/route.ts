@@ -10,6 +10,9 @@ const supabase: SupabaseClient = createClient(
   process.env.SUPABASE_SERVICE_ROLE_KEY!
 );
 
+const MAX_SIZE = 0.4 * 1024 * 1024; // 0.4 MB in bytes
+const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+
 export async function POST(req: NextRequest) {
   try {
     const formData = await req.formData();
@@ -19,6 +22,22 @@ export async function POST(req: NextRequest) {
     if (!file || !userId) {
       return NextResponse.json(
         { error: "Missing file or userId" },
+        { status: 400 }
+      );
+    }
+
+    // Check file type
+    if (!ALLOWED_TYPES.includes(file.type)) {
+      return NextResponse.json(
+        { error: "Only image files (jpg, png, webp, gif) are allowed" },
+        { status: 400 }
+      );
+    }
+
+    // Check file size
+    if (file.size > MAX_SIZE) {
+      return NextResponse.json(
+        { error: "File too large. Max size is 0.4 MB" },
         { status: 400 }
       );
     }
@@ -33,7 +52,7 @@ export async function POST(req: NextRequest) {
     const { error: uploadError } = await supabase.storage
       .from("user-files")
       .upload(filePath, buffer, {
-        contentType: file.type || "application/octet-stream",
+        contentType: file.type,
       });
 
     if (uploadError) {

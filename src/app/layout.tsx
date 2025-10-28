@@ -1,5 +1,3 @@
-// app/layout.tsx
-
 import Header from "../../components/Headers";
 import ToastProvider from "../../components/ToastProvider";
 import "./globals.css";
@@ -20,7 +18,8 @@ export default function RootLayout({
       <body suppressHydrationWarning className="bg-gray-50 text-gray-900">
         <Providers>
           <ToastProvider />
-          <Header /> {/* ✅ No initialUser needed */}
+          <Header />
+          {/* ✅ animation handled in a client component */}
           {children}
         </Providers>
       </body>

@@ -8,6 +8,7 @@ import { getUserServer } from "../../../utils/auth/getUserServer";
 
 export default async function DashboardPage() {
   const { user } = await getUserServer();
+  console.log(user);
   if (!user) redirect("/auth/login");
 
   const supabase = await createClient();

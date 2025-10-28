@@ -209,6 +209,7 @@ export default function DashboardClient({
           <input
             id="fileInput"
             type="file"
+            accept="image/png, image/jpeg, image/webp, image/gif" // restricts file types
             onChange={handleFileChange}
             disabled={files.length >= MAX_FILES}
             className="hidden"
